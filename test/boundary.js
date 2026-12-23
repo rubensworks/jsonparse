@@ -77,6 +77,52 @@ test('4 byte utf8 character (unicode scalar U+2070E) chunked inbetween 2nd and 3
   p.write('"');
 });
 
+test('3 byte utf8 \'Han\' character chunked inbetween every byte: 我', function (t) {
+  t.plan(1);
+
+  var p = new Parser();
+  p.onValue = function (value) {
+    t.equal(value, '我');
+  };
+
+  p.write('"');
+  p.write(new Buffer([0xe6]));
+  p.write(new Buffer([0x88]));
+  p.write(new Buffer([0x91]));
+  p.write('"');
+});
+
+test('4 byte utf8 character (unicode scalar U+2070E) chunked inbetween every byte: 𠜎', function (t) {
+  t.plan(1);
+
+  var p = new Parser();
+  p.onValue = function (value) {
+    t.equal(value, '𠜎');
+  };
+
+  p.write('"');
+  p.write(new Buffer([0xf0]));
+  p.write(new Buffer([0xa0]));
+  p.write(new Buffer([0x9c]));
+  p.write(new Buffer([0x8e]));
+  p.write('"');
+});
+
+test('4 byte utf8 character (unicode scalar U+2070E) chunked after 1st and 3rd byte: 𠜎', function (t) {
+  t.plan(1);
+
+  var p = new Parser();
+  p.onValue = function (value) {
+    t.equal(value, '𠜎');
+  };
+
+  p.write('"');
+  p.write(new Buffer([0xf0]));
+  p.write(new Buffer([0xa0, 0x9c]));
+  p.write(new Buffer([0x8e]));
+  p.write('"');
+});
+
 test('1-4 byte utf8 character string chunked inbetween random bytes: Aж文𠜱B', function (t) {
   t.plan(1);
 
